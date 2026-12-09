@@ -10,7 +10,7 @@ import socket
 import sys
 from pathlib import Path
 
-APP_VERSION = "0.1.0"  # 版数の出どころはここだけ（Releases の版と合わせる）
+APP_VERSION = "0.1.1"  # 版数の出どころはここだけ（Releases の版と合わせる）
 
 BASE = Path(__file__).resolve().parent
 # 自分のフォルダを import パスへ（work / check パッケージを解決するため）
@@ -97,7 +97,34 @@ def build_application():
     return application
 
 
+def _config_error():
+    """config.json が JSON として読めなければ、直す場所を日本語で返す（読めれば None）。"""
+    p = BASE / "config.json"
+    if not p.exists():
+        return None
+    text = p.read_text(encoding="utf-8")
+    try:
+        json.loads(text)
+        return None
+    except json.JSONDecodeError as e:
+        lines = text.splitlines()
+        bad = lines[e.lineno - 1].strip() if 0 < e.lineno <= len(lines) else ""
+        return (f"config.json の {e.lineno} 行目が読めません。\n"
+                f"　　{bad}\n"
+                "true / false は半角小文字で書いてください（True・False は使えません）。\n"
+                "文字は「\"」で囲み、最後の行のあとに「,」を付けないでください。")
+
+
 def main():
+    err = _config_error()
+    if err:
+        print("=" * 56)
+        print("[起動中止] 設定ファイル（config.json）に書き方の誤りがあります。")
+        print(err)
+        print("メモ帳で config.json を開いて直し、上書き保存してから、")
+        print("もう一度この『起動.bat』を実行してください。")
+        print("=" * 56)
+        return
     port = _load_port()
     # 2重起動の防止：すでに同じポートで起動中なら、はっきり知らせて中止する
     if _port_in_use(port):
