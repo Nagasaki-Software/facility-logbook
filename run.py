@@ -1,4 +1,4 @@
-"""統合アプリ エントリポイント。
+"""設備の記録帳 エントリポイント。
 
 運転記録アプリ（/work）と点検チェックリストアプリ（/check）を、
 1つのサーバー（ポート6060）の中でURL接頭辞ごとにマウントして提供する。
@@ -10,7 +10,7 @@ import socket
 import sys
 from pathlib import Path
 
-APP_VERSION = "0.1.1"  # 版数の出どころはここだけ（Releases の版と合わせる）
+APP_VERSION = "0.1.2"  # 版数の出どころはここだけ（Releases の版と合わせる）
 
 BASE = Path(__file__).resolve().parent
 # 自分のフォルダを import パスへ（work / check パッケージを解決するため）
@@ -130,7 +130,7 @@ def main():
     if _port_in_use(port):
         print("=" * 56)
         print(f"[起動中止] ポート {port} は既に使用中です。")
-        print("統合アプリが既に起動している可能性があります（2重起動の防止）。")
+        print("設備の記録帳が既に起動している可能性があります（2重起動の防止）。")
         print("開いている黒い画面（サーバー）をすべて閉じてから、")
         print("もう一度この『起動.bat』を実行してください。")
         print("=" * 56)
@@ -138,7 +138,7 @@ def main():
     app = build_application()
     # 運転記録DB・点検DBの日次バックアップを開始（backup フォルダへ records_*.db / check_*.db）
     start_backup_thread(WORK_DB, BACKUP_DIR, keep_days=90, extra=((CHECK_DB, "check"),))
-    print(f"統合アプリを起動します（バージョン {APP_VERSION}）  ->  http://127.0.0.1:{port}/")
+    print(f"設備の記録帳を起動します（バージョン {APP_VERSION}）  ->  http://127.0.0.1:{port}/")
     print("停止するにはこの画面を閉じるか Ctrl+C を押してください。")
     run_simple("0.0.0.0", port, app, threaded=True, use_reloader=False)
 
